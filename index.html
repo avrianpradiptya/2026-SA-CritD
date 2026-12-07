@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conscious Engineering Journal</title>
+<style>
+  :root { --paper:#fbfaf6; --ink:#1c2a3a; --muted:#5d6b7a; --line:#d9d6cb; --accent:#1f4e8c; --warn:#b3261e; --ok:#2e7d32; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:20px 16px 80px; }
+  h1,h2,h3 { font-family:Georgia, "Times New Roman", serif; }
+  h1 { font-size:1.5rem; margin:0; }
+  h2 { font-size:1.3rem; margin:0 0 4px; }
+  h3 { font-size:1.05rem; margin:22px 0 0; }
+  a { color:var(--accent); }
+
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  #status { font-size:.85rem; color:var(--muted); }
+  nav { display:flex; gap:6px; flex-wrap:wrap; margin:16px 0; }
+  nav button { padding:6px 12px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; font:inherit; font-size:.9rem; }
+  nav button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.act { padding:8px 16px; border:0; border-radius:6px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
+  button.alt { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  button:disabled { opacity:.4; cursor:default; }
+  button.ghost { background:none; border:0; color:var(--accent); text-decoration:underline; font:inherit; font-size:.9rem; cursor:pointer; }
+  #draftBanner { background:#fff3cd; border:1px solid #e0c36a; border-radius:6px; padding:8px 12px; margin:12px 0; font-size:.9rem; }
+
+  .session { display:none; border-left:3px solid #c9a7a3; padding-left:18px; margin-top:8px; }
+  .session.active { display:block; }
+  .focus { color:var(--muted); font-size:.9rem; margin:0 0 12px; }
+  .hint { background:#eef2f7; border-radius:6px; padding:10px 12px; margin:12px 0; font-size:.95rem; }
+  .q { display:block; margin:18px 0 0; font-weight:600; }
+  .q small { display:block; font-weight:400; color:var(--muted); }
+  textarea, input[type=text], input[type=password], select { width:100%; margin-top:6px; padding:10px; font:inherit; font-weight:400; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:6px; }
+  textarea { min-height:100px; resize:vertical; overflow:hidden; }
+  textarea:focus, input:focus, select:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  .count { font-size:.8rem; color:var(--muted); font-weight:400; }
+  .count.done { color:var(--ok); }
+  .strands { padding-left:20px; }
+
+  /* placeholder boxes for your own images: put the file in /images and keep the filename */
+  .media { background:#e6e4dc; border-radius:6px; min-height:170px; display:flex; align-items:center; justify-content:center; overflow:hidden; color:var(--muted); font-size:.9rem; }
+  .media img { display:block; width:100%; height:auto; }
+  .media:has(img[hidden])::after { content:"Image placeholder"; }
+
+  /* carousel (Section 1) */
+  #carousel { margin:14px 0; }
+  .track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .track::-webkit-scrollbar { display:none; }
+  .slide { flex:0 0 100%; scroll-snap-align:start; padding:0 2px; }
+  .slide .body { background:#fff; border:1px solid var(--line); border-radius:6px; padding:4px 16px 14px; margin-top:10px; }
+  .slide p { margin:8px 0; }
+  .cbar { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px; }
+  .dots { display:flex; gap:8px; }
+  .dots button { width:10px; height:10px; border-radius:50%; border:0; padding:0; background:var(--line); cursor:pointer; }
+  .dots button.on { background:var(--accent); }
+
+  /* image slots (Sections 2, 4, 7) */
+  .imgslot .row { display:flex; gap:10px; margin-top:8px; }
+  .imgslot .msg { font-size:.85rem; color:var(--muted); margin-top:6px; font-weight:400; }
+  .imgslot .preview { margin-top:8px; border:1px dashed var(--line); border-radius:6px; min-height:120px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.9rem; font-weight:400; background:#fff; }
+  .imgslot .preview img { display:block; max-width:100%; max-height:420px; }
+
+  .dims { width:100%; border-collapse:collapse; margin-top:12px; }
+  .dims th, .dims td { border:1px solid var(--line); padding:8px; vertical-align:top; text-align:left; }
+  .dims th { background:#eef2f7; font-size:.9rem; }
+  .dims textarea { min-height:90px; margin:0; }
+  .dims small { font-weight:400; color:var(--muted); }
+  @media (max-width:640px) {
+    .dims, .dims tr, .dims td { display:block; } .dims tr:first-child { display:none; }
+    .dims td[data-label]::before { content:attr(data-label); display:block; font-weight:600; margin-bottom:4px; }
+  }
+
+  .pager { display:flex; justify-content:space-between; margin-top:36px; }
+  #login { max-width:380px; margin:60px auto; }
+  #app { display:none; }
+  #toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px;
+           border-radius:6px; font-size:.9rem; opacity:0; transition:opacity .2s; pointer-events:none; }
+  #toast.show { opacity:1; }
+
+  @media print {
+    nav, header button, #status, #toast, .hint, .pager, .imgslot .row, .imgslot .msg, #carousel, #draftBanner { display:none !important; }
+    .session { display:block !important; page-break-before:always; }
+    #s0 { page-break-before:auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ====================== LOGIN ====================== -->
+  <div id="login">
+    <h1>Conscious Engineering Journal</h1>
+    <p>Enter your details to open your journal. Your work saves automatically and follows you to any device.</p>
+    <label class="q">Class <select id="loginClass"><option value="">Loading…</option></select></label>
+    <label class="q">Your name <select id="loginName" disabled><option value="">Choose your class first</option></select></label>
+    <label class="q">Password <input type="password" id="loginPw" autocomplete="current-password"></label>
+    <p><button class="act" id="loginBtn">Open my journal</button></p>
+    <p id="loginErr" style="color:var(--warn)"></p>
+  </div>
+
+  <!-- ====================== JOURNAL ====================== -->
+  <div id="app">
+    <header>
+      <h1>Conscious Engineering Journal: Redesigning Energy Tech</h1>
+      <div>
+        <span id="status"></span>
+        <button class="ghost" id="printBtn">Export as PDF</button>
+        <button class="ghost" id="logoutBtn">Log out</button>
+      </div>
+    </header>
+    <div id="draftBanner" hidden><b>Draft mode.</b> Login is skipped and nothing is saved or uploaded. Set <code>DRAFT = false</code> in the script before sharing.</div>
+    <nav id="nav"></nav>
+
+    <!--
+      HOW TO EDIT THIS FILE
+      * A page is one <section class="session" data-title="...">. Copy a whole section to add one.
+      * Text answer:  <textarea data-field="NAME"></textarea>  or  <input type="text" data-field="NAME">  or a <select data-field="NAME">.
+          data-min="40" / data-max="150" show a live word counter.  data-allow-paste lets pasting through for that one box.
+      * Image upload: <div data-image="NAME"></div>   (the Upload / Reset buttons and preview are built for you)
+      * Autofill:     <span data-bind="name|cls|tech"></span> shows the student's name, class, or chosen technology.
+      * Every NAME must be unique, and must not change once students have started (saved answers are tied to it).
+      * Your own pictures: put files in an /images folder next to this file and keep the filenames used below.
+    -->
+
+    <!-- ================= OVERVIEW ================= -->
+    <section class="session" id="s0" data-title="Overview">
+      <p><b>Student name:</b> <span data-bind="name"></span><br>
+         <b>Class:</b> <span data-bind="cls"></span><br>
+         <b>Assigned technology:</b> <span data-bind="tech"></span></p>
+
+      <h2>Assessment overview &amp; Criterion D alignment</h2>
+      <p>Your goal is not just to make a cooler gadget, but to practice <b>conscious engineering</b>. Throughout this journal, you will investigate an existing electricity-generating technology, evaluate its real-world limitations, gather perspectives from people affected by it, and iteratively design a more sustainable, scientifically sound improvement.</p>
+      <ul class="strands">
+        <li><b>Strand i (Application of Science):</b> Explain how electricity principles solve a real-world energy problem.</li>
+        <li><b>Strand ii (Implications):</b> Discuss and evaluate the environmental, economic, and social pros and cons of the tech.</li>
+        <li><b>Strand iii (Scientific Language):</b> Use accurate physics terminology (e.g., <i>electromagnetic induction, piezoelectricity, kinetic/potential energy, voltage, current, efficiency, resistance, power</i>).</li>
+        <li><b>Strand iv (Documentation):</b> Cite all research, data, and stakeholder feedback accurately.</li>
+      </ul>
+      <div class="media"><img src="images/rubric.png" alt="Rubric breakdown" onerror="this.hidden=true"></div>
+    </section>
+
+    <!-- ================= SECTION 1 ================= -->
+    <section class="session" id="s1" data-title="1. Existing tech">
+      <h2>Section 1: Existing energy tech</h2>
+
+      <div id="carousel">
+        <div class="track">
+          <div class="slide">
+            <div class="media"><img src="https://raw.githubusercontent.com/avrianpradiptya/Koleksi_Gambar/refs/heads/main/crit-d-option1.jpg" alt="GravityLight" onerror="this.hidden=true"></div>
+            <div class="body">
+              <h3>Option 1: GravityLight, a gravity-powered lighting solution</h3>
+              <p><b>GravityLight</b> is an off-grid lighting system that converts gravitational potential energy into electrical power to run an LED lamp without needing sunlight, batteries, or fuel. It is especially useful in developing regions and off-grid communities where people rely on kerosene lamps or candles, helping eliminate indoor air pollution, fire hazards, and recurring fuel costs. To operate the device, a user lifts a suspended weight, such as a bag filled with rocks or sand, and lets gravity pull it slowly back down; as the weight descends, it drives a gear train and an internal DC generator that powers the LED light and can also support low-power accessories like radios or small lights. Created by British designers Martin Riddiford and Jim Reeves (through Deciwatt), the project gained widespread attention through crowdfunding and field testing, while engineering reviews and later iterations highlighted trade-offs around lifting effort, brightness versus runtime, and overall cost compared with low-cost solar lanterns.</p>
+              <p>Further reading: <a href="https://en.wikipedia.org/wiki/GravityLight" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/GravityLight</a></p>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="media"><img src="https://raw.githubusercontent.com/avrianpradiptya/Koleksi_Gambar/refs/heads/main/crit-d-option2.jpg" alt="Sidewalk energy generator" onerror="this.hidden=true"></div>
+            <div class="body">
+              <h3>Option 2: Pavegen, sidewalk energy generators</h3>
+              <p>Sidewalk energy generators, such as <a href="https://stuyspec.com/article/the-power-in-every-step-how-sidewalks-can-generate-electricity" target="_blank" rel="noopener">Pavegen</a>, capture kinetic energy from human footsteps and convert it into electricity for low-power applications. They are most useful in high-foot-traffic public spaces like train stations, shopping malls, stadiums, and busy city sidewalks, where thousands of daily steps can power LED lights, digital signage, sensors, or USB charging stations and double as an interactive sustainability showcase. In general, sidewalk energy systems rely on mechanisms like electromagnetic induction (as in Pavegen's downward-deflecting floor tiles and rotational motion) or piezoelectric materials that generate a small electrical charge when compressed, often storing energy in batteries or capacitors for steady output. Because each individual footstep yields only a modest amount of power and hardware costs remain relatively high, articles and engineers note that these systems work best as supplementary energy sources and educational/engagement tools rather than primary replacements for the power grid.</p>
+              <p>Further reading: <a href="https://stuyspec.com/article/the-power-in-every-step-how-sidewalks-can-generate-electricity" target="_blank" rel="noopener">https://stuyspec.com/article/the-power-in-every-step-how-sidewalks-can-generate-electricity</a></p>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="media"><img src="https://raw.githubusercontent.com/avrianpradiptya/Koleksi_Gambar/refs/heads/main/crit-d-option3.jpg" alt="Thermoelectric harvester" onerror="this.hidden=true"></div>
+            <div class="body">
+              <h3>Option 3: Human body heat based thermoelectric energy harvester</h3>
+              <p>Human body heat based <b>thermoelectric energy harvester</b> is a solid-state device that converts heat gradients directly into electrical energy without moving parts, making it useful for scavenging waste heat from industrial machinery, vehicles, and electronics, as well as powering low-energy wireless sensors, IoT nodes, and wearable devices. It operates through the <b>Seebeck effect</b>, where a temperature difference between two dissimilar thermoelectric materials drives charge carriers from the hot side to the cold side to create a voltage, typically paired with power-management circuits to boost and regulate low or fluctuating outputs. Notably, because thermoelectric harvesters offer quiet, maintenance-free operation and compact scalability.</p>
+              <p>Further reading: <a href="https://www.mdpi.com/1996-1073/12/20/3942" target="_blank" rel="noopener">https://www.mdpi.com/1996-1073/12/20/3942</a></p>
+            </div>
+          </div>
+        </div>
+        <div class="cbar">
+          <button type="button" class="act alt" id="cPrev" aria-label="Previous option">&#8249;</button>
+          <div class="dots"></div>
+          <button type="button" class="act alt" id="cNext" aria-label="Next option">&#8250;</button>
+        </div>
+      </div>
+
+      <label class="q">The energy tech I choose to explore further and improve:
+        <select data-field="s1_tech">
+          <option value="">Choose one…</option>
+          <option>GravityLight: Gravity-Powered Lighting Solution</option>
+          <option>Pavegen: Sidewalk Energy Generators</option>
+          <option>Human Body Heat Based Thermoelectric Energy Harvester</option>
+        </select>
+      </label>
+    </section>
+
+    <!-- ================= SECTION 2 ================= -->
+    <section class="session" id="s2" data-title="2. Deconstruct">
+      <h2>Section 2: Deconstructing the current technology</h2>
+      <p class="focus">Focus: Strand i (How science is applied) &amp; Strand iv (Sources)</p>
+      <p>Before improving the technology, explain the physics behind how the original version works and what problem it was invented to solve.</p>
+
+      <label class="q">The problem context
+        <small>What specific energy problem or community need was this technology originally designed to address?</small>
+        <textarea data-field="s2_context"></textarea>
+      </label>
+
+      <label class="q">The physics inside (Strand i &amp; iii)
+        <small>Explain step by step how this device generates electricity. Trace the <b>energy transformations</b> from input to electrical output.</small>
+        <textarea data-field="s2_physics"></textarea>
+      </label>
+      <div class="hint">Key terms to include where relevant: mechanical energy, gravitational potential energy, kinetic energy, electromagnetic induction, piezoelectric effect, circuit, load, efficiency.</div>
+
+      <div class="q">Labeled diagram or schematic
+        <small>Create your diagram in Canva or another image editor. A hand-drawn diagram is accepted.</small>
+        <div data-image="s2_diagram"></div>
+      </div>
+
+      <h3>Initial source log (Strand iv)</h3>
+      <p>List at least two credible sources used to understand how this technology works (Author/Organization, Year, Title, URL).</p>
+      <label class="q">Source 1 <input type="text" data-field="s2_src1"></label>
+      <label class="q">Source 2 <input type="text" data-field="s2_src2"></label>
+    </section>
+
+    <!-- ================= SECTION 3 ================= -->
+    <section class="session" id="s3" data-title="3. Stakeholders">
+      <h2>Section 3: Stakeholder perspectives &amp; limitation audit</h2>
+      <p class="focus">Focus: Strand ii (Evaluating implications) &amp; Strand iv (Documenting stakeholder input)</p>
+      <p>A technology can work in a physics lab and still fail in the real world. Gather <b>at least 3 different perspectives</b> on your assigned technology. <i>(Note: These can be real interviews with peers/family/staff, or documented quotes from real-world case studies, reviews, and articles about the tech.)</i></p>
+
+      <h3>Stakeholder 1</h3>
+      <label class="q">Name <input type="text" data-field="s3_a_name"></label>
+      <label class="q">Role <input type="text" data-field="s3_a_role"></label>
+      <label class="q">What do they value about this tech? (Benefits) <textarea data-field="s3_a_benefit"></textarea></label>
+      <label class="q">What frustrates or limits them? (Drawbacks / pain points) <textarea data-field="s3_a_pain"></textarea></label>
+      <label class="q">Interview date OR source <small>If you use an expert opinion you found on the internet, cite it here.</small> <input type="text" data-field="s3_a_source"></label>
+
+      <h3>Stakeholder 2</h3>
+      <label class="q">Name <input type="text" data-field="s3_b_name"></label>
+      <label class="q">Role <input type="text" data-field="s3_b_role"></label>
+      <label class="q">What do they value about this tech? (Benefits) <textarea data-field="s3_b_benefit"></textarea></label>
+      <label class="q">What frustrates or limits them? (Drawbacks / pain points) <textarea data-field="s3_b_pain"></textarea></label>
+      <label class="q">Interview date OR source <small>If you use an expert opinion you found on the internet, cite it here.</small> <input type="text" data-field="s3_b_source"></label>
+
+      <h3>Stakeholder 3</h3>
+      <label class="q">Name <input type="text" data-field="s3_c_name"></label>
+      <label class="q">Role <input type="text" data-field="s3_c_role"></label>
+      <label class="q">What do they value about this tech? (Benefits) <textarea data-field="s3_c_benefit"></textarea></label>
+      <label class="q">What frustrates or limits them? (Drawbacks / pain points) <textarea data-field="s3_c_pain"></textarea></label>
+      <label class="q">Interview date OR source <small>If you use an expert opinion you found on the internet, cite it here.</small> <input type="text" data-field="s3_c_source"></label>
+
+      <h3>Synthesis: the core flaw</h3>
+      <p>Based on your research and stakeholder input, summarize the <b>single biggest limitation</b> of the current technology (e.g., <i>low power output relative to manufacturing cost, high mechanical wear, poor energy conversion efficiency, or e-waste from short component lifespan</i>).</p>
+      <label class="q">Problem statement <textarea data-field="s3_problem"></textarea></label>
+    </section>
+
+    <!-- ================= SECTION 4 ================= -->
+    <section class="session" id="s4" data-title="4. Blueprint">
+      <h2>Section 4: Improvement blueprint (Iteration 1)</h2>
+      <p class="focus">Focus: Strand i (Applying science to solve the flaw) &amp; Strand iii (Scientific language)</p>
+      <p>Propose a realistic modification to the technology that directly addresses your Problem Statement from Section 3.</p>
+
+      <label class="q">Proposed modification
+        <small>What specific part of the mechanism, materials, or system layout are you changing?</small>
+        <textarea data-field="s4_mod"></textarea>
+      </label>
+      <label class="q">Scientific justification (Strand i &amp; iii)
+        <small>Using physics principles, explain <i>why</i> your modification will improve performance, energy output, or durability. (For example: increasing magnetic flux change, reducing friction/energy loss as heat, adding a capacitor for energy storage, or switching to a higher-efficiency transducer.)</small>
+        <textarea data-field="s4_justify"></textarea>
+      </label>
+      <div class="q">Annotated sketch (Iteration 1)
+        <small>Draw your redesigned system. Label the <b>new or modified components</b> and show how electricity flows through the improved design.</small>
+        <div data-image="s4_sketch"></div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 5 ================= -->
+    <section class="session" id="s5" data-title="5. Feedback">
+      <h2>Section 5: Pitch &amp; peer/stakeholder feedback</h2>
+      <p class="focus">Focus: Strand ii (Evaluating trade-offs) &amp; Strand iv (Documenting feedback)</p>
+      <p>Present your Iteration 1 blueprint to two classmates or "mock stakeholders" (one playing an <b>end user</b> and one playing an <b>environmental/cost critic</b>). Record their critique below.</p>
+
+      <h3>Reviewer 1 (user perspective 1)</h3>
+      <label class="q">Name <input type="text" data-field="s5_a_name"></label>
+      <label class="q">What works well in this design? <textarea data-field="s5_a_good"></textarea></label>
+      <label class="q">What practical issue or flaw did they spot? <textarea data-field="s5_a_flaw"></textarea></label>
+
+      <h3>Reviewer 2 (user perspective 2)</h3>
+      <label class="q">Name <input type="text" data-field="s5_b_name"></label>
+      <label class="q">What works well in this design? <textarea data-field="s5_b_good"></textarea></label>
+      <label class="q">What practical issue or flaw did they spot? <textarea data-field="s5_b_flaw"></textarea></label>
+
+      <h3>Reviewer 3 (sustainability/cost critic)</h3>
+      <label class="q">Name <input type="text" data-field="s5_c_name"></label>
+      <label class="q">What new environmental or economic problem might this redesign create? <textarea data-field="s5_c_env"></textarea></label>
+      <label class="q">What design flaws may prevent the product from being financially profitable or widely adopted by the market? <textarea data-field="s5_c_market"></textarea></label>
+    </section>
+
+    <!-- ================= SECTION 6 ================= -->
+    <section class="session" id="s6" data-title="6. Revision">
+      <h2>Section 6: Revision plan &amp; conscious engineering check</h2>
+      <p class="focus">Focus: Strand ii (Evaluating implications of the final design)</p>
+      <p>Engineers rarely get it right on the first try. Use the feedback from Section 5 to refine your design before building your conceptual prototype.</p>
+
+      <label class="q">Design changes made (Iteration 2)
+        <small>What did you change, add, or remove based on feedback?</small>
+        <textarea data-field="s6_changes"></textarea>
+      </label>
+
+      <h3>Conscious engineering evaluation (Strand ii)</h3>
+      <p>Critically evaluate the <b>implications</b> of your final improved design across two dimensions. Be honest about trade-offs: no technology is 100% impact-free.</p>
+      <table class="dims">
+        <tr><th>Dimension</th><th>Positive impact (how your redesign helps)</th><th>Unintended consequence / limitation (what trade-off remains?)</th></tr>
+        <tr>
+          <td><b>Environmental</b><br><small>(Materials, resource extraction, lifespan, e-waste, carbon footprint)</small></td>
+          <td data-label="Positive impact"><textarea data-field="s6_env_pos"></textarea></td>
+          <td data-label="Unintended consequence / limitation"><textarea data-field="s6_env_neg"></textarea></td>
+        </tr>
+        <tr>
+          <td><b>Social OR Economic</b><br><small>(Cost to build/buy, accessibility, maintenance, safety, equity)</small></td>
+          <td data-label="Positive impact"><textarea data-field="s6_soc_pos"></textarea></td>
+          <td data-label="Unintended consequence / limitation"><textarea data-field="s6_soc_neg"></textarea></td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- ================= SECTION 7 ================= -->
+    <section class="session" id="s7" data-title="7. Prototype">
+      <h2>Section 7: Conceptual prototype &amp; final reflection</h2>
+      <p class="focus">Focus: All strands (i to iv)</p>
+      <p>Build your physical or digital conceptual prototype (e.g., cardboard/craft mechanism, circuit mock-up, or detailed 3D/annotated model) to demonstrate how your improvement works.</p>
+
+      <div class="q">Prototype evidence
+        <small>Upload a photo or screenshot of your conceptual prototype, highlighting the specific feature you improved.</small>
+        <div data-image="s7_prototype"></div>
+      </div>
+
+      <label class="q">Final pitch summary (100 to 150 words)
+        <small>Imagine you are pitching this improved technology to a green-energy grant committee. Explain: (1) how the physics of your improvement works (Strand i &amp; iii), and (2) why the environmental and social benefits outweigh the trade-offs (Strand ii).</small>
+        <textarea data-field="s7_pitch" data-min="100" data-max="150"></textarea>
+      </label>
+
+      <label class="q">Complete works cited (Strand iv)
+        <small>List all sources referenced across Sections 1 to 6 in standard citation format (MLA/APA).</small>
+        <textarea data-field="s7_cited"></textarea>
+      </label>
+    </section>
+
+    <div class="pager">
+      <button type="button" class="act alt" id="pgPrev">Previous section</button>
+      <button type="button" class="act" id="pgNext">Next section</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ================== SETTINGS ================== */
+const DRAFT = false;                              // true = skip login, no saving: for you to browse and debug. SET TO false BEFORE SHARING.
+const API_URL = "https://script.google.com/macros/s/AKfycbxB2OnyAoDG5udFKQkTqZdtIWTuKALpSIRSurjZG89Aemt-9nwBaFOaH-rT6GBiyQFE/exec";   // from Apps Script > Deploy > Web app
+const SAVE_DELAY_MS = 2000;                      // autosave after the student stops typing
+const BLOCK_PASTE = true;                        // false = allow pasting everywhere
+const IMAGE_MAX_PX = 1200;                       // longest side of uploaded images
+// Only shown while API_URL is not set yet, so you can preview the login page. The REAL class lists live in the "Students" sheet.
+const MOCK_ROSTER = {
+  "9A": ["Alya Putri", "Bima Santoso", "Citra Dewi", "Dimas Pratama"],
+  "9B": ["Eka Wijaya", "Farah Nabila", "Gilang Ramadhan", "Hana Lestari"],
+  "9C": ["Indra Kusuma", "Julia Anggraini", "Kevin Hartono", "Lila Maharani"]
+};
+/* ============================================== */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let user = null, dirty = {}, timer = null, saving = false, pasteCount = 0, tabs = [], curTab = 0;
+
+/* ---------- login ---------- */
+let roster = {};
+const err = t => $("#loginErr").textContent = t;
+const cred = () => ({ class: user.cls, name: user.name, password: user.pw });   // sent with every request
+function fillSelect(sel, placeholder, items) {
+  sel.innerHTML = ""; sel.add(new Option(placeholder, ""));
+  items.forEach(t => sel.add(new Option(t, t)));
+}
+async function loadRoster() {
+  roster = MOCK_ROSTER;
+  if (!API_URL.startsWith("PASTE")) {
+    try { roster = (await (await fetch(API_URL)).json()).roster; }
+    catch (e) { fillSelect($("#loginClass"), "Could not load classes", []); err("Could not load the class list. Check your internet and refresh."); return; }
+  }
+  fillSelect($("#loginClass"), "Choose your class…", Object.keys(roster));
+}
+$("#loginClass").onchange = () => {
+  const c = $("#loginClass").value;
+  fillSelect($("#loginName"), c ? "Choose your name…" : "Choose your class first", c ? roster[c] || [] : []);
+  $("#loginName").disabled = !c;
+};
+$("#loginBtn").onclick = async () => {
+  const cls = $("#loginClass").value, name = $("#loginName").value, pw = $("#loginPw").value.trim();
+  if (!cls || !name || !pw) { err("Choose your class and name, then enter your password."); return; }
+  if (API_URL.startsWith("PASTE")) { err("Preview only: the backend (API_URL) is not connected yet."); return; }
+  err("Checking…");
+  try { await openJournal({ cls, name, pw }); }
+  catch (e) { err(e.message === "login" ? "Wrong password. Try again." : "Could not connect. Check your internet and try again."); }
+};
+$("#loginPw").addEventListener("keydown", e => { if (e.key === "Enter") $("#loginBtn").click(); });
+$("#logoutBtn").onclick = async () => { await flush(); sessionStorage.clear(); location.reload(); };
+$("#printBtn").onclick = () => window.print();
+
+async function openJournal(u) {
+  user = u;
+  const r = await post({ action: "login", ...cred() });
+  if (!r.ok) { user = null; throw new Error("login"); }
+  sessionStorage.setItem("journalUser", JSON.stringify(u));   // survives refresh, gone when the tab closes (safe on shared computers)
+  pasteCount = Number(r.data._paste_attempts || 0);
+  start(u, r.data);
+}
+
+function start(u, saved) {
+  user = u;
+  $$("[data-field]").forEach(el => { if (saved[el.dataset.field] != null) el.value = saved[el.dataset.field]; });
+  $$("[data-image]").forEach(el => setupImage(el, saved[el.dataset.image]));
+  $("#login").style.display = "none";
+  $("#app").style.display = "block";
+  buildNav(); setupFields(); updateBinds();
+  if (DRAFT) { $("#draftBanner").hidden = false; $("#logoutBtn").hidden = true; setStatus("Draft mode: nothing is saved"); }
+}
+
+/* ---------- navigation ---------- */
+function buildNav() {
+  tabs = $$(".session");
+  tabs.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.textContent = s.dataset.title; b.onclick = () => showTab(i);
+    $("#nav").appendChild(b);
+  });
+  $("#pgPrev").onclick = () => showTab(curTab - 1, true);
+  $("#pgNext").onclick = () => showTab(curTab + 1, true);
+  showTab(Number(sessionStorage.getItem("tab") || 0));
+}
+function showTab(i, scroll) {
+  curTab = Math.max(0, Math.min(tabs.length - 1, i));
+  tabs.forEach((s, j) => s.classList.toggle("active", curTab === j));
+  $$("#nav button").forEach((b, j) => b.classList.toggle("on", curTab === j));
+  $("#pgPrev").disabled = curTab === 0; $("#pgNext").disabled = curTab === tabs.length - 1;
+  sessionStorage.setItem("tab", curTab);
+  $$("textarea").forEach(grow);
+  if (scroll) window.scrollTo({ top: 0 });
+}
+
+/* ---------- autofill (name / class / chosen technology) ---------- */
+function updateBinds() {
+  const sel = $('[data-field="s1_tech"]');
+  const v = { name: user.name, cls: user.cls, tech: (sel && sel.value) || "(choose one in Section 1)" };
+  $$("[data-bind]").forEach(el => el.textContent = v[el.dataset.bind] || "");
+}
+
+/* ---------- text fields: counters, auto-grow, autosave, paste block ---------- */
+function setupFields() {
+  $$("[data-field]").forEach(el => {
+    if (el.dataset.min || el.dataset.max) {
+      const c = document.createElement("span"); c.className = "count"; el.after(c); el._count = c; updateCount(el);
+    }
+    el.addEventListener("input", () => {
+      dirty[el.dataset.field] = el.value;
+      updateCount(el); grow(el); updateBinds(); queueSave();
+    });
+    if (BLOCK_PASTE && !el.hasAttribute("data-allow-paste") && el.tagName !== "SELECT") {
+      ["paste", "drop"].forEach(t => el.addEventListener(t, blocked));
+      el.addEventListener("beforeinput", e => { if (/paste|drop/i.test(e.inputType)) blocked(e); });   // mobile keyboards
+    }
+  });
+  $$("textarea").forEach(grow);
+}
+function blocked(e) {
+  e.preventDefault();
+  pasteCount++; dirty._paste_attempts = pasteCount; queueSave();
+  toast("Pasting is turned off. Write it in your own words.");
+}
+function grow(el) { el.style.height = "auto"; el.style.height = el.scrollHeight + 4 + "px"; }
+function updateCount(el) {
+  if (!el._count) return;
+  const n = (el.value.trim().match(/\S+/g) || []).length, min = Number(el.dataset.min || 0), max = Number(el.dataset.max || 1e9);
+  const range = el.dataset.max ? min + " to " + max : "at least " + min;
+  el._count.textContent = n + " words (" + range + ")";
+  el._count.classList.toggle("done", n >= min && n <= max);
+}
+
+/* ---------- saving ---------- */
+function queueSave() { if (DRAFT) return; setStatus("Unsaved changes…"); clearTimeout(timer); timer = setTimeout(flush, SAVE_DELAY_MS); }
+async function flush() {
+  if (DRAFT || saving || !Object.keys(dirty).length) return;
+  saving = true; const batch = dirty; dirty = {}; setStatus("Saving…");
+  try {
+    const r = await post({ ...cred(), fields: batch });
+    if (!r.ok) throw new Error(r.error);
+    setStatus("Saved " + new Date().toLocaleTimeString());
+  } catch (e) {
+    dirty = { ...batch, ...dirty }; setStatus("Offline. Will retry."); setTimeout(flush, 10000);
+  }
+  saving = false;
+  if (Object.keys(dirty).length) queueSave();
+}
+async function post(obj) {
+  const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(obj) });
+  return res.json();
+}
+window.addEventListener("beforeunload", e => { if (!DRAFT && Object.keys(dirty).length) { e.preventDefault(); e.returnValue = ""; } });
+const setStatus = t => $("#status").textContent = t;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2500); }
+
+/* ---------- image slots: <div data-image="NAME"></div> ---------- */
+function setupImage(box, fileId) {
+  const field = box.dataset.image, EMPTY = "<span>No image uploaded yet</span>";
+  box.classList.add("imgslot");
+  box.innerHTML = '<div class="row"><button type="button" class="act">Upload image</button><button type="button" class="act alt">Reset image</button></div>' +
+                  '<input type="file" accept="image/*" hidden><div class="msg"></div><div class="preview">' + EMPTY + '</div>';
+  const [upBtn, resetBtn] = $$("button", box), input = $("input", box), msg = $(".msg", box), prev = $(".preview", box);
+  const show = src => {
+    prev.innerHTML = ""; const img = new Image(); img.alt = "Uploaded image"; img.src = src;
+    img.onerror = () => { prev.innerHTML = EMPTY; msg.textContent = "Could not load the saved image. Try uploading it again."; };
+    prev.appendChild(img);
+  };
+  if (fileId) show("https://drive.google.com/thumbnail?id=" + fileId + "&sz=w1000");
+  upBtn.onclick = () => input.click();
+  resetBtn.onclick = () => {
+    input.value = ""; prev.innerHTML = EMPTY; msg.textContent = "Image removed.";
+    dirty[field] = ""; queueSave();
+  };
+  input.onchange = async () => {
+    const file = input.files[0]; if (!file) return;
+    msg.textContent = "Uploading…";
+    try {
+      const dataUrl = await compress(file);
+      if (!DRAFT) {
+        const r = await post({ action: "image", ...cred(), field, dataUrl });
+        if (!r.ok) throw new Error(r.error);
+      }
+      show(dataUrl); msg.textContent = DRAFT ? "Draft mode: previewed only, not uploaded." : "Uploaded.";
+    } catch (e) { msg.textContent = "Upload failed. Check your connection and try again."; }
+  };
+}
+function compress(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, IMAGE_MAX_PX / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", 0.7));
+    };
+    img.onerror = reject; img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ---------- carousel (Section 1) ---------- */
+function setupCarousel() {
+  const track = $("#carousel .track"), slides = $$(".slide", track), dots = $("#carousel .dots");
+  let cur = 0;
+  slides.forEach((s, i) => {
+    const d = document.createElement("button"); d.type = "button"; d.setAttribute("aria-label", "Option " + (i + 1));
+    d.onclick = () => go(i); dots.appendChild(d);
+  });
+  const mark = i => $$("button", dots).forEach((d, j) => d.classList.toggle("on", i === j));
+  const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: cur * track.clientWidth, behavior: "smooth" }); };
+  track.addEventListener("scroll", () => { cur = Math.round(track.scrollLeft / (track.clientWidth || 1)); mark(cur); });
+  $("#cPrev").onclick = () => go(cur - 1); $("#cNext").onclick = () => go(cur + 1);
+  mark(0);
+}
+
+/* ---------- startup ---------- */
+(async () => {
+  setupCarousel();
+  if (DRAFT) { start({ name: "Draft Student", cls: "Draft Class", pw: "" }, {}); return; }
+  loadRoster();
+  const u = JSON.parse(sessionStorage.getItem("journalUser") || "null");
+  if (u) { try { await openJournal(u); } catch (e) { /* fall back to login form */ } }
+})();
+</script>
+</body>
+</html>
