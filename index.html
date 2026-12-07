@@ -16,13 +16,6 @@
   h3 { font-size:1.05rem; margin:22px 0 0; }
   a { color:var(--accent); }
 
-  #login .login-banner {
-  display: block;       /* Removes inline baseline/spacing quirks */
-  max-width: 50%;      /* Never overflows wider than #login or the text column */
-  height: auto;         /* Keeps aspect ratio intact */
-  margin-bottom: 12px;  /* Adds breathing room above the <h1> */
-}
-
   header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
   #status { font-size:.85rem; color:var(--muted); }
   nav { display:flex; gap:6px; flex-wrap:wrap; margin:16px 0; }
@@ -100,7 +93,6 @@
 
   <!-- ====================== LOGIN ====================== -->
   <div id="login">
-    <img src="https://raw.githubusercontent.com/avrianpradiptya/Koleksi_Gambar/refs/heads/main/vis_kelapa_gading-removebg-preview.png" alt="Conscious Engineering Journal" class="login-banner">
     <h1>Conscious Engineering Journal</h1>
     <p>Enter your details to open your journal. Your work saves automatically and follows you to any device.</p>
     <label class="q">Class <select id="loginClass"><option value="">Loading…</option></select></label>
@@ -223,8 +215,8 @@
 
       <h3>Initial source log (Strand iv)</h3>
       <p>List at least two credible sources used to understand how this technology works (Author/Organization, Year, Title, URL).</p>
-      <label class="q">Source 1 <input type="text" data-field="s2_src1"></label>
-      <label class="q">Source 2 <input type="text" data-field="s2_src2"></label>
+      <label class="q">Source 1 <input type="text" data-field="s2_src1" data-allow-paste></label>
+      <label class="q">Source 2 <input type="text" data-field="s2_src2" data-allow-paste></label>
     </section>
 
     <!-- ================= SECTION 3 ================= -->
@@ -238,21 +230,21 @@
       <label class="q">Role <input type="text" data-field="s3_a_role"></label>
       <label class="q">What do they value about this tech? (Benefits) <textarea data-field="s3_a_benefit"></textarea></label>
       <label class="q">What frustrates or limits them? (Drawbacks / pain points) <textarea data-field="s3_a_pain"></textarea></label>
-      <label class="q">Interview date OR source <small>If you use an expert opinion you found on the internet, cite it here.</small> <input type="text" data-field="s3_a_source"></label>
+      <label class="q">Interview date OR source <small>If you use an expert opinion you found on the internet, cite it here.</small> <input type="text" data-field="s3_a_source" data-allow-paste></label>
 
       <h3>Stakeholder 2</h3>
       <label class="q">Name <input type="text" data-field="s3_b_name"></label>
       <label class="q">Role <input type="text" data-field="s3_b_role"></label>
       <label class="q">What do they value about this tech? (Benefits) <textarea data-field="s3_b_benefit"></textarea></label>
       <label class="q">What frustrates or limits them? (Drawbacks / pain points) <textarea data-field="s3_b_pain"></textarea></label>
-      <label class="q">Interview date OR source <small>If you use an expert opinion you found on the internet, cite it here.</small> <input type="text" data-field="s3_b_source"></label>
+      <label class="q">Interview date OR source <small>If you use an expert opinion you found on the internet, cite it here.</small> <input type="text" data-field="s3_b_source" data-allow-paste></label>
 
       <h3>Stakeholder 3</h3>
       <label class="q">Name <input type="text" data-field="s3_c_name"></label>
       <label class="q">Role <input type="text" data-field="s3_c_role"></label>
       <label class="q">What do they value about this tech? (Benefits) <textarea data-field="s3_c_benefit"></textarea></label>
       <label class="q">What frustrates or limits them? (Drawbacks / pain points) <textarea data-field="s3_c_pain"></textarea></label>
-      <label class="q">Interview date OR source <small>If you use an expert opinion you found on the internet, cite it here.</small> <input type="text" data-field="s3_c_source"></label>
+      <label class="q">Interview date OR source <small>If you use an expert opinion you found on the internet, cite it here.</small> <input type="text" data-field="s3_c_source" data-allow-paste></label>
 
       <h3>Synthesis: the core flaw</h3>
       <p>Based on your research and stakeholder input, summarize the <b>single biggest limitation</b> of the current technology (e.g., <i>low power output relative to manufacturing cost, high mechanical wear, poor energy conversion efficiency, or e-waste from short component lifespan</i>).</p>
@@ -347,7 +339,7 @@
 
       <label class="q">Complete works cited (Strand iv)
         <small>List all sources referenced across Sections 1 to 6 in standard citation format (MLA/APA).</small>
-        <textarea data-field="s7_cited"></textarea>
+        <textarea data-field="s7_cited" data-allow-paste></textarea>
       </label>
     </section>
 
