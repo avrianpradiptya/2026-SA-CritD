@@ -76,6 +76,13 @@
 
   .pager { display:flex; justify-content:space-between; margin-top:36px; }
   #login { max-width:380px; margin:60px auto; }
+  #login .login-banner {
+  display: block;       /* Removes inline baseline/spacing quirks */
+  max-width: 50%;      /* Never overflows wider than #login or the text column */
+  height: auto;         /* Keeps aspect ratio intact */
+  margin-bottom: 12px;  /* Adds breathing room above the <h1> */
+}
+
   #app { display:none; }
   #toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px;
            border-radius:6px; font-size:.9rem; opacity:0; transition:opacity .2s; pointer-events:none; }
@@ -93,6 +100,7 @@
 
   <!-- ====================== LOGIN ====================== -->
   <div id="login">
+    <img src="https://raw.githubusercontent.com/avrianpradiptya/Koleksi_Gambar/refs/heads/main/vis_kelapa_gading-removebg-preview.png" alt="Conscious Engineering Journal" class="login-banner">
     <h1>Conscious Engineering Journal</h1>
     <p>Enter your details to open your journal. Your work saves automatically and follows you to any device.</p>
     <label class="q">Class <select id="loginClass"><option value="">Loading…</option></select></label>
